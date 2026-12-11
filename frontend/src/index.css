@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-mist text-ink font-sans;
+    margin: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-card shadow-card border border-[#E4EBF4];
+  }
+
+  .card-pad {
+    @apply p-5;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-primary {
+    @apply w-full inline-flex items-center justify-center gap-2 rounded-lg bg-teal px-5 py-3
+      text-sm font-bold uppercase tracking-[0.08em] text-white transition
+      hover:bg-[#076b76] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-[#D9E3EF] bg-white px-3 py-2 text-sm text-ink
+      outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/20;
+  }
+
+  .th {
+    @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-muted
+      select-none whitespace-nowrap;
+  }
+
+  .td {
+    @apply px-4 py-3 text-sm text-ink whitespace-nowrap;
+  }
+}
+
+/* Range slider — teal track */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: #dfe8f2;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background: #087e8b;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(22, 58, 95, 0.35);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: #087e8b;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(22, 58, 95, 0.35);
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9d6e5;
+  border-radius: 999px;
+  border: 2px solid #f5f8fc;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a9bbd0;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #eaf0f7;
+  border-radius: 6px;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 1.5s infinite;
+}

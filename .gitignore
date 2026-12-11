@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*$py.class
+frontend/node_modules/
+frontend/dev.log
+.venv/
+.DS_Store
