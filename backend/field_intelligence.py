@@ -83,6 +83,25 @@ def build_field_router(
     enriched["centroid_dist"] = np.linalg.norm(
         X_geo_sc - centroids[enriched["cluster_id"].values], axis=1
     )
+    enriched["year"] = enriched["sample_dt"].dt.year.fillna(2016).astype(int)
+    enriched["irrigation_label"] = np.where(
+        (enriched["ec"] >= 2250) | (enriched["sar"] >= 10.0),
+        "High Hazard (C4 / S2–S4)",
+        np.where(
+            enriched["ec"] >= 750,
+            "Moderate Salinity (C3 / S1)",
+            "Safe for All Crops (C1–C2 / S1)",
+        ),
+    )
+    enriched["purifier_label"] = np.where(
+        enriched["tds_calc"] > 1000,
+        "RO + UV + Remineralizer",
+        np.where(
+            enriched["total_hardness"] > 380,
+            "Ion-Exchange Softener + UV",
+            "UV + Carbon (No RO Needed)",
+        ),
+    )
 
     # Aggregate 1,758 unique CGWB monitoring stations
     stations_df = (
@@ -489,6 +508,197 @@ def build_field_router(
             },
             "crop_guidance": crop_guidance,
             "model_metrics": field_metrics.get("agriculture", {}),
+        }
+
+    @router.get("/bi-analytics")
+    def bi_analytics(
+        district: Optional[str] = None,
+        cluster: Optional[int] = Query(None, ge=0, le=2),
+        year_from: int = Query(2000, ge=2000, le=2025),
+        year_to: int = Query(2024, ge=2000, le=2025),
+    ):
+        sub = enriched[(enriched["year"] >= year_from) & (enriched["year"] <= year_to)]
+        if district and district.lower() != "all":
+            sub = sub[sub["district"].str.lower() == district.strip().lower()]
+        if cluster is not None:
+            sub = sub[sub["cluster_id"] == cluster]
+
+        if sub.empty:
+            return {
+                "kpis": {
+                    "total_samples": 0,
+                    "unique_stations": 0,
+                    "avg_hardness": 0.0,
+                    "avg_tds": 0.0,
+                    "avg_wqi": 0.0,
+                    "potable_pct": 0.0,
+                },
+                "yearly_trend": [],
+                "wqi_breakdown": [],
+                "cluster_breakdown": [],
+                "irrigation_breakdown": [],
+                "purifier_breakdown": [],
+                "district_comparison": [],
+                "station_table": [],
+            }
+
+        kpis = {
+            "total_samples": int(len(sub)),
+            "unique_stations": int(sub["station"].nunique()),
+            "avg_hardness": round(float(sub["total_hardness"].mean()), 1),
+            "avg_tds": round(float(sub["tds_calc"].mean()), 1),
+            "avg_wqi": round(float(sub["wqi"].mean()), 1),
+            "potable_pct": round(float(sub["is_potable"].mean() * 100), 1),
+        }
+
+        yr_df = (
+            sub.groupby("year", as_index=False)
+            .agg(
+                samples=("station", "count"),
+                avg_hardness=("total_hardness", "mean"),
+                avg_tds=("tds_calc", "mean"),
+                avg_ec=("ec", "mean"),
+                potable_pct=("is_potable", lambda s: float(s.mean() * 100)),
+            )
+            .sort_values("year")
+        )
+        yearly_trend = [
+            {
+                "year": int(r["year"]),
+                "samples": int(r["samples"]),
+                "avg_hardness": round(float(r["avg_hardness"]), 1),
+                "avg_tds": round(float(r["avg_tds"]), 1),
+                "avg_ec": round(float(r["avg_ec"]), 0),
+                "potable_pct": round(float(r["potable_pct"]), 1),
+            }
+            for _, r in yr_df.iterrows()
+        ]
+
+        wqi_order = ["Excellent", "Good", "Poor", "Very Poor", "Unsuitable"]
+        wqi_colors = {
+            "Excellent": "#269B72",
+            "Good": "#087E8B",
+            "Poor": "#E9A23B",
+            "Very Poor": "#E07A3F",
+            "Unsuitable": "#DC5A5A",
+        }
+        wqi_counts = sub["wqi_class"].value_counts().to_dict()
+        total_n = len(sub)
+        wqi_breakdown = [
+            {
+                "name": grade,
+                "count": int(wqi_counts.get(grade, 0)),
+                "pct": round(wqi_counts.get(grade, 0) * 100.0 / total_n, 1),
+                "color": wqi_colors[grade],
+            }
+            for grade in wqi_order
+            if wqi_counts.get(grade, 0) > 0
+        ]
+
+        cl_counts = sub["cluster_id"].value_counts().to_dict()
+        cluster_breakdown = [
+            {
+                "cluster_id": int(cid),
+                "name": cluster_info[cid]["name"],
+                "count": int(cl_counts.get(cid, 0)),
+                "pct": round(cl_counts.get(cid, 0) * 100.0 / total_n, 1),
+                "color": cluster_info[cid]["color"],
+            }
+            for cid in (0, 2, 1)
+        ]
+
+        irr_colors = {
+            "Safe for All Crops (C1–C2 / S1)": "#269B72",
+            "Moderate Salinity (C3 / S1)": "#E9A23B",
+            "High Hazard (C4 / S2–S4)": "#DC5A5A",
+        }
+        irr_counts = sub["irrigation_label"].value_counts().to_dict()
+        irrigation_breakdown = [
+            {
+                "name": k,
+                "count": int(v),
+                "pct": round(v * 100.0 / total_n, 1),
+                "color": irr_colors.get(k, "#087E8B"),
+            }
+            for k, v in irr_counts.items()
+        ]
+
+        pur_colors = {
+            "UV + Carbon (No RO Needed)": "#269B72",
+            "Ion-Exchange Softener + UV": "#E9A23B",
+            "RO + UV + Remineralizer": "#DC5A5A",
+        }
+        pur_counts = sub["purifier_label"].value_counts().to_dict()
+        purifier_breakdown = [
+            {
+                "name": k,
+                "count": int(v),
+                "pct": round(v * 100.0 / total_n, 1),
+                "color": pur_colors.get(k, "#087E8B"),
+            }
+            for k, v in pur_counts.items()
+        ]
+
+        dist_df = (
+            sub.groupby("district", as_index=False)
+            .agg(
+                samples=("station", "count"),
+                avg_hardness=("total_hardness", "mean"),
+                avg_tds=("tds_calc", "mean"),
+                potable_pct=("is_potable", lambda s: float(s.mean() * 100)),
+            )
+            .sort_values("avg_hardness", ascending=False)
+        )
+        district_comparison = [
+            {
+                "district": r["district"],
+                "samples": int(r["samples"]),
+                "avg_hardness": round(float(r["avg_hardness"]), 1),
+                "avg_tds": round(float(r["avg_tds"]), 1),
+                "potable_pct": round(float(r["potable_pct"]), 1),
+            }
+            for _, r in dist_df.head(15).iterrows()
+        ]
+
+        st_df = (
+            sub.groupby(["station", "district"], as_index=False)
+            .agg(
+                tehsil=("tehsil", "last"),
+                village=("village", "last"),
+                samples=("station", "count"),
+                avg_hardness=("total_hardness", "mean"),
+                avg_tds=("tds_calc", "mean"),
+                avg_sar=("sar", "mean"),
+                potable_pct=("is_potable", lambda s: float(s.mean() * 100)),
+                cluster_id=("cluster_id", lambda s: int(s.mode().iloc[0])),
+            )
+            .sort_values("avg_hardness", ascending=False)
+        )
+        station_table = [
+            {
+                "station": r["station"],
+                "district": r["district"],
+                "tehsil": r["tehsil"],
+                "village": r["village"],
+                "samples": int(r["samples"]),
+                "avg_hardness": round(float(r["avg_hardness"]), 1),
+                "avg_tds": round(float(r["avg_tds"]), 1),
+                "avg_sar": round(float(r["avg_sar"]), 2),
+                "potable_pct": round(float(r["potable_pct"]), 1),
+                "cluster_name": cluster_info[int(r["cluster_id"])]["name"],
+            }
+            for _, r in st_df.head(60).iterrows()
+        ]
+
+        return {
+            "kpis": kpis,
+            "yearly_trend": yearly_trend,
+            "wqi_breakdown": wqi_breakdown,
+            "cluster_breakdown": cluster_breakdown,
+            "irrigation_breakdown": irrigation_breakdown,
+            "purifier_breakdown": purifier_breakdown,
+            "district_comparison": district_comparison,
+            "station_table": station_table,
         }
 
     return router

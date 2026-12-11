@@ -1,7 +1,8 @@
-import { BarChart3, Bot, Compass, Droplet, Gauge, Landmark, Map, Sprout } from "lucide-react";
+import { BarChart3, Bot, Compass, Droplet, Gauge, Landmark, LineChart, Map, Sprout } from "lucide-react";
 
 export const NAV_ITEMS = [
   { id: "overview", label: "Government Command Center", icon: Landmark, group: "Intelligence" },
+  { id: "bi", label: "Historical BI Dashboard", icon: LineChart, group: "Intelligence" },
   { id: "district", label: "District Intelligence", icon: Map, group: "Intelligence" },
   { id: "ml", label: "ML Testing Terminal", icon: Bot, group: "Intelligence" },
   { id: "gallery", label: "ML Diagnostics Gallery", icon: BarChart3, group: "Intelligence" },

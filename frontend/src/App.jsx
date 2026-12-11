@@ -9,6 +9,7 @@ import DiagnosticsGallery from "./pages/DiagnosticsGallery.jsx";
 import VillageWellFinder from "./pages/VillageWellFinder.jsx";
 import CitizenQuickCheck from "./pages/CitizenQuickCheck.jsx";
 import FarmerAdvisor from "./pages/FarmerAdvisor.jsx";
+import HistoricalBI from "./pages/HistoricalBI.jsx";
 import { getJSON } from "./lib/api.js";
 import { clockTime } from "./lib/format.js";
 
@@ -17,6 +18,11 @@ const PAGE_META = {
     title: "Government Command Center",
     subtitle: "Maharashtra Groundwater Monitoring — 35 Districts",
     crumb: "Command Center",
+  },
+  bi: {
+    title: "Historical BI Analytics Dashboard (2000–2024)",
+    subtitle: "Interactive year, district & aquifer slicers across 18,249 CGWB samples",
+    crumb: "Historical BI Dashboard",
   },
   district: {
     title: "District Intelligence",
@@ -154,6 +160,10 @@ export default function App() {
               onRetry={retry}
               onSelectDistrict={openDistrict}
             />
+          ) : null}
+
+          {page === "bi" ? (
+            <HistoricalBI districts={overview?.districts || []} />
           ) : null}
 
           {page === "district" ? (
