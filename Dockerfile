@@ -1,3 +1,13 @@
+# Stage 1: Build React + Vite + Leaflet production bundle
+FROM node:20-slim AS frontend-builder
+
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# Stage 2: FastAPI + Scikit-Learn ML Service
 FROM python:3.14-slim
 
 WORKDIR /app
@@ -13,7 +23,7 @@ COPY backend ./backend
 COPY dashboard ./dashboard
 COPY data ./data
 COPY reports ./reports
-COPY frontend/dist ./frontend/dist
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 EXPOSE 7860
 
