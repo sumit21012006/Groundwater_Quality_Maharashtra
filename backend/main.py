@@ -17,6 +17,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+try:
+    from backend.field_intelligence import build_field_router
+except ImportError:
+    from field_intelligence import build_field_router
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Paths
 # ─────────────────────────────────────────────────────────────────────────────
@@ -370,6 +375,9 @@ def get_district_profile(name: str):
             "benchmark_100": [100, 100, 100, 100, 100, 100]
         }
     }
+
+# Register Hyperlocal Spatial, Quick-Check & Agricultural Intelligence endpoints
+app.include_router(build_field_router(df, models, CLUSTER_INFO, DISTRICT_COORDS))
 
 # Mount Frontend static production build as fallback at root /
 if FRONTEND_DIST.exists():

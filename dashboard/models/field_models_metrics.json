@@ -1,0 +1,41 @@
+{
+  "spatial_knn": {
+    "unique_stations": 1850,
+    "k_neighbors": 7,
+    "hardness_mae": 88.18,
+    "tds_mae": 201.34,
+    "potable_accuracy": 0.9135
+  },
+  "quick_check": {
+    "features": [
+      "tds_calc",
+      "ph",
+      "latitude",
+      "longitude"
+    ],
+    "dt_accuracy": 0.9142,
+    "dt_f1": 0.9511,
+    "svm_accuracy": 0.9115,
+    "svm_f1": 0.9498,
+    "lr_accuracy": 0.8995,
+    "svr_hardness_r2": 0.6923,
+    "svr_hardness_mae": 63.45
+  },
+  "agriculture": {
+    "features": [
+      "ec",
+      "ph",
+      "latitude",
+      "longitude"
+    ],
+    "tier_distribution": {
+      "0": 7631,
+      "1": 9491,
+      "2": 1127
+    },
+    "svm_tier_accuracy": 0.9948,
+    "dt_tier_accuracy": 1.0,
+    "knn_sar_r2": 0.2407,
+    "knn_sar_mae": 0.546
+  }
+}

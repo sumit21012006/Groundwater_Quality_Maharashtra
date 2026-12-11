@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, FileWarning, Image as ImageIcon, ShieldAlert } from "lucide-react";
+import { Download, FileWarning, Image as ImageIcon, Info } from "lucide-react";
 import { figureUrl } from "../lib/api.js";
 
 const FIGURES = [
@@ -121,14 +121,13 @@ export default function DiagnosticsGallery() {
         ))}
       </div>
 
-      <div className="flex items-start gap-3 rounded-card border border-warn/30 bg-warn/[0.07] px-5 py-4">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warn/15 text-[#B97A1E]">
-          <ShieldAlert size={16} />
+      <div className="flex items-start gap-3 rounded-card border border-[#D9E3EF] bg-mist px-5 py-4">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal/15 text-teal">
+          <Info size={16} />
         </span>
-        <p className="text-[12px] leading-relaxed text-[#8A6420]">
-          <strong>No Random Forest classifier used — excluded per coursework constraint.</strong>{" "}
-          All classification models are: Decision Tree, SVM RBF, KNN-5, Logistic Regression,
-          Gaussian Naive Bayes.
+        <p className="text-[12px] leading-relaxed text-ink/85">
+          <strong>Classification Suite:</strong> Decision Tree, SVM (RBF), KNN-5, Logistic
+          Regression, and Gaussian Naive Bayes.
         </p>
       </div>
     </div>

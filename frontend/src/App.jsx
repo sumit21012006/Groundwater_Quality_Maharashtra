@@ -6,6 +6,9 @@ import CommandCenter from "./pages/CommandCenter.jsx";
 import DistrictIntelligence from "./pages/DistrictIntelligence.jsx";
 import MLTerminal from "./pages/MLTerminal.jsx";
 import DiagnosticsGallery from "./pages/DiagnosticsGallery.jsx";
+import VillageWellFinder from "./pages/VillageWellFinder.jsx";
+import CitizenQuickCheck from "./pages/CitizenQuickCheck.jsx";
+import FarmerAdvisor from "./pages/FarmerAdvisor.jsx";
 import { getJSON } from "./lib/api.js";
 import { clockTime } from "./lib/format.js";
 
@@ -29,6 +32,21 @@ const PAGE_META = {
     title: "ML Diagnostics Gallery",
     subtitle: "Evaluation figures exported from the analysis notebook",
     crumb: "Diagnostics Gallery",
+  },
+  village: {
+    title: "Village & Nearest Well Finder",
+    subtitle: "Hyperlocal Spatial KNN interpolation across 1,850 geo-coded CGWB stations",
+    crumb: "Village & Well Finder",
+  },
+  quick: {
+    title: "Citizen Pocket-TDS Quick Check",
+    subtitle: "4-feature reduced ML screening & RO water-savings calculator (no lab report needed)",
+    crumb: "Citizen Quick Check",
+  },
+  farmer: {
+    title: "Farmer Irrigation & Soil Advisor",
+    subtitle: "USSL Salinity–Sodicity ML classification, KNN SAR estimation & drip clogging check",
+    crumb: "Farmer Irrigation Advisor",
   },
 };
 
@@ -149,6 +167,18 @@ export default function App() {
           {page === "ml" ? <MLTerminal /> : null}
 
           {page === "gallery" ? <DiagnosticsGallery /> : null}
+
+          {page === "village" ? (
+            <VillageWellFinder districts={overview?.districts || []} />
+          ) : null}
+
+          {page === "quick" ? (
+            <CitizenQuickCheck districts={overview?.districts || []} />
+          ) : null}
+
+          {page === "farmer" ? (
+            <FarmerAdvisor districts={overview?.districts || []} />
+          ) : null}
         </main>
 
         <footer className="border-t border-[#E4EBF4] bg-white px-8 py-3.5">
@@ -158,7 +188,7 @@ export default function App() {
               {Number(wellCount).toLocaleString("en-IN")} wells)
             </span>
             <span className="inline-flex items-center gap-3">
-              {NAV_ITEMS.length} modules · BIS 10500:2012 · No Random Forest
+              {NAV_ITEMS.length} modules · BIS 10500:2012
             </span>
           </div>
         </footer>

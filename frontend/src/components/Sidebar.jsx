@@ -1,10 +1,13 @@
-import { BarChart3, Bot, Droplet, Landmark, Map, ShieldAlert } from "lucide-react";
+import { BarChart3, Bot, Compass, Droplet, Gauge, Landmark, Map, Sprout } from "lucide-react";
 
 export const NAV_ITEMS = [
-  { id: "overview", label: "Government Command Center", icon: Landmark },
-  { id: "district", label: "District Intelligence", icon: Map },
-  { id: "ml", label: "ML Testing Terminal", icon: Bot },
-  { id: "gallery", label: "ML Diagnostics Gallery", icon: BarChart3 },
+  { id: "overview", label: "Government Command Center", icon: Landmark, group: "Intelligence" },
+  { id: "district", label: "District Intelligence", icon: Map, group: "Intelligence" },
+  { id: "ml", label: "ML Testing Terminal", icon: Bot, group: "Intelligence" },
+  { id: "gallery", label: "ML Diagnostics Gallery", icon: BarChart3, group: "Intelligence" },
+  { id: "village", label: "Village & Well Finder (GPS)", icon: Compass, group: "Field & Societal" },
+  { id: "quick", label: "Citizen Quick Check (TDS)", icon: Gauge, group: "Field & Societal" },
+  { id: "farmer", label: "Farmer Irrigation Advisor", icon: Sprout, group: "Field & Societal" },
 ];
 
 export default function Sidebar({ page, onNavigate, health, wellCount }) {
@@ -27,37 +30,41 @@ export default function Sidebar({ page, onNavigate, health, wellCount }) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
-          Intelligence
-        </p>
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = page === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              aria-current={active ? "page" : undefined}
-              className={`group relative flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12.5px] font-medium leading-snug transition ${
-                active
-                  ? "bg-aqua/10 text-white"
-                  : "text-white/65 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <span
-                className={`absolute left-0 top-1/2 h-7 w-[3px] -translate-y-1/2 rounded-r ${
-                  active ? "bg-aqua" : "bg-transparent"
-                }`}
-              />
-              <Icon
-                size={16}
-                className={`mt-0.5 shrink-0 ${active ? "text-aqua" : "text-white/50"}`}
-              />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+        {["Intelligence", "Field & Societal"].map((groupName) => (
+          <div key={groupName} className="pb-2">
+            <p className="px-2 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">
+              {groupName}
+            </p>
+            {NAV_ITEMS.filter((item) => item.group === groupName).map((item) => {
+              const Icon = item.icon;
+              const active = page === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12.5px] font-medium leading-snug transition ${
+                    active
+                      ? "bg-aqua/10 text-white"
+                      : "text-white/65 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <span
+                    className={`absolute left-0 top-1/2 h-7 w-[3px] -translate-y-1/2 rounded-r ${
+                      active ? "bg-aqua" : "bg-transparent"
+                    }`}
+                  />
+                  <Icon
+                    size={16}
+                    className={`mt-0.5 shrink-0 ${active ? "text-aqua" : "text-white/50"}`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="space-y-3 border-t border-white/10 px-4 py-4 text-[11px]">
@@ -87,10 +94,6 @@ export default function Sidebar({ page, onNavigate, health, wellCount }) {
           <span className="font-semibold text-white/85">
             {wellCount ? `${Number(wellCount).toLocaleString("en-IN")} CGWB Wells` : "CGWB Wells"}
           </span>
-        </div>
-        <div className="flex items-start gap-1.5 rounded-lg bg-danger/15 px-2.5 py-2 text-[10.5px] font-medium leading-snug text-[#FFC7C7]">
-          <ShieldAlert size={13} className="mt-0.5 shrink-0" />
-          <span>No Random Forest used — coursework constraint</span>
         </div>
         <p className="text-[10px] leading-relaxed text-white/30">
           HydroML v1.0 · Groundwater Quality Division
