@@ -1,4 +1,6 @@
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE =
+  import.meta.env.VITE_API_BASE ??
+  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
 
 async function request(path, options = {}) {
   let res;
@@ -8,7 +10,7 @@ async function request(path, options = {}) {
       ...options,
     });
   } catch (err) {
-    throw new Error(`Cannot reach backend at ${API_BASE}`);
+    throw new Error(`Cannot reach backend at ${API_BASE || window.location.origin}`);
   }
 
   if (!res.ok) {
